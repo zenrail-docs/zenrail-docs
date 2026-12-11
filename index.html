@@ -77,7 +77,7 @@ code.f{color:#fff;background:transparent;padding:0;white-space:nowrap;word-break
 .note{margin:0 0 18px;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:14px;background:var(--card)}
 .note.warn{border-left-color:#FFB547}
 .note code{white-space:normal}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 18px}.cards.two{grid-template-columns:repeat(2,1fr);gap:14px;margin:0 0 18px}
 .card{padding:22px 20px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
 .card p{margin:0;font-size:14.5px}.card code{white-space:normal}
 .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin:0 0 12px;background:var(--grad);color:#fff;font-weight:600;font-size:14px}
@@ -89,7 +89,7 @@ ul.check li:before{content:"";position:absolute;left:0;top:4px;width:16px;height
 ol.steps li::marker{color:var(--cyan);font-weight:500}
 .hint{color:var(--dim)}
 footer{border-top:1px solid var(--line);padding:28px 32px;color:var(--dim);font-size:14px;text-align:center}
-@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:0}nav.side{display:none}.cards{grid-template-columns:1fr}.hero h1{font-size:38px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:0}nav.side{display:none}.cards,.cards.two{grid-template-columns:1fr}.hero h1{font-size:38px}
 header.top{padding:0 16px}.ttl,.sep{display:none}.hero{padding:48px 20px 40px}.wrap{padding:0 20px}}
 </style>
 </head>
@@ -114,7 +114,7 @@ header.top{padding:0 16px}.ttl,.sep{display:none}.hero{padding:48px 20px 40px}.w
 <ol class="steps">
 <li><b>Get an API key</b> from your ZenRail manager.</li>
 <li><b>Create a transfer</b>: <code>POST /payments/dispatch</code> with <code>movement: &quot;inbound&quot;</code> (deposit) or <code>movement: &quot;outbound&quot;</code> (payout).</li>
-<li><b>Send the payer</b> to <code>payment_page</code> from the response, or in <code>self_hosted</code> mode show the details from <code>pay_to</code> on your own page.</li>
+<li><b>Redirect the payer</b> to <code>payment_page</code> from the response.</li>
 <li><b>Receive webhooks</b> on your <code>events_url</code>: one on every phase change.</li>
 <li><b>Check the status</b> any time with <code>GET /payments/{transfer_id}/track</code>.</li>
 </ol>
@@ -162,9 +162,9 @@ Content-Type: application/json</code></pre></div>
 <div class="ep"><span class="m m-post">POST</span><span class="p">/payments/dispatch</span></div>
 <p>One endpoint for deposits and payouts. The direction is set by <code>movement</code>.</p>
 <h3>Request fields</h3>
-<div class="tbl fields"><table><thead><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code class="f">amount_due</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>Amount as a decimal string, e.g. <code>2500.00</code>.</td></tr><tr><td><code class="f">amount_unit</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>Currency, ISO 4217 code, e.g. <code>INR</code>.</td></tr><tr><td><code class="f">movement</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td><code>inbound</code>: deposit, money comes to you. <code>outbound</code>: payout, money goes to the recipient.</td></tr><tr><td><code class="f">ticket_ref</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>Your order ID. Can be used instead of <code>transfer_id</code> in <code>track</code>.</td></tr><tr><td><code class="f">end_user_id</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>ID of the end user (payer or recipient) in your system.</td></tr><tr><td><code class="f">events_url</code></td><td><span class="ty">string (URL)</span></td><td><span class="req">required</span></td><td>URL for <a href="#webhooks">webhooks</a>.</td></tr><tr><td><code class="f">instrument</code></td><td><span class="ty">string</span></td><td><span class="opt">optional</span></td><td>Payment method, see <a href="#instruments">Instruments</a>.</td></tr><tr><td><code class="f">end_user_name</code></td><td><span class="ty">string</span></td><td><span class="opt">optional</span></td><td>Name of the end user. Used with the payment page.</td></tr><tr><td><code class="f">exit_url</code></td><td><span class="ty">string (URL)</span></td><td><span class="opt">optional</span></td><td>Where the payer is sent after the payment page.</td></tr><tr><td><code class="f">self_hosted</code></td><td><span class="ty">boolean</span></td><td><span class="opt">optional</span></td><td>Inbound only. <code>true</code>: no ZenRail payment page, payment details come back in <code>pay_to</code>. Not compatible with <code>vpa_launch</code>.</td></tr><tr><td><code class="f">source.owner_name</code></td><td><span class="ty">string</span></td><td><span class="opt">optional</span></td><td>Payer name, for <code>self_hosted</code>.</td></tr><tr><td><code class="f">source.upi_address</code></td><td><span class="ty">string</span></td><td><span class="opt">optional</span></td><td>Payer UPI address, for <code>self_hosted</code>.</td></tr><tr><td><code class="f">destination.owner_name</code></td><td><span class="ty">string</span></td><td>payouts</td><td>Recipient name. <b>Required for every payout.</b></td></tr><tr><td><code class="f">destination.bank_account_no</code></td><td><span class="ty">string</span></td><td></td><td>For <code>bank_account</code> (IMPS).</td></tr><tr><td><code class="f">destination.bank_ifsc</code></td><td><span class="ty">string</span></td><td></td><td>For <code>bank_account</code>. Format <code>XXXX0XXXXXX</code>, e.g. <code>HDFC0002060</code>.</td></tr><tr><td><code class="f">destination.upi_address</code></td><td><span class="ty">string</span></td><td></td><td>For <code>vpa</code> (UPI).</td></tr></tbody></table></div>
+<div class="tbl fields"><table><thead><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code class="f">amount_due</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>Amount as a decimal string, e.g. <code>2500.00</code>.</td></tr><tr><td><code class="f">amount_unit</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>Currency, ISO 4217 code, e.g. <code>INR</code>.</td></tr><tr><td><code class="f">movement</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td><code>inbound</code>: deposit, money comes to you. <code>outbound</code>: payout, money goes to the recipient.</td></tr><tr><td><code class="f">ticket_ref</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>Your order ID. Can be used instead of <code>transfer_id</code> in <code>track</code>.</td></tr><tr><td><code class="f">end_user_id</code></td><td><span class="ty">string</span></td><td><span class="req">required</span></td><td>ID of the end user (payer or recipient) in your system.</td></tr><tr><td><code class="f">events_url</code></td><td><span class="ty">string (URL)</span></td><td><span class="req">required</span></td><td>URL for <a href="#webhooks">webhooks</a>.</td></tr><tr><td><code class="f">instrument</code></td><td><span class="ty">string</span></td><td><span class="opt">optional</span></td><td>Payment method, see <a href="#instruments">Instruments</a>.</td></tr><tr><td><code class="f">end_user_name</code></td><td><span class="ty">string</span></td><td><span class="opt">optional</span></td><td>Name of the end user. Used with the payment page.</td></tr><tr><td><code class="f">exit_url</code></td><td><span class="ty">string (URL)</span></td><td><span class="opt">optional</span></td><td>Where the payer is sent after the payment page.</td></tr><tr><td><code class="f">destination.owner_name</code></td><td><span class="ty">string</span></td><td>payouts</td><td>Recipient name. <b>Required for every payout.</b></td></tr><tr><td><code class="f">destination.bank_account_no</code></td><td><span class="ty">string</span></td><td></td><td>For <code>bank_account</code> (IMPS).</td></tr><tr><td><code class="f">destination.bank_ifsc</code></td><td><span class="ty">string</span></td><td></td><td>For <code>bank_account</code>. Format <code>XXXX0XXXXXX</code>, e.g. <code>HDFC0002060</code>.</td></tr><tr><td><code class="f">destination.upi_address</code></td><td><span class="ty">string</span></td><td></td><td>For <code>vpa</code> (UPI).</td></tr></tbody></table></div>
 <h3>Examples</h3>
-<div class="tabs"><div class="tabbar"><button type="button" class="tab on" data-g="t2" data-i="0">Deposit · payment page</button><button type="button" class="tab" data-g="t2" data-i="1">Deposit · UPI Intent</button><button type="button" class="tab" data-g="t2" data-i="2">Deposit · Paytm</button><button type="button" class="tab" data-g="t2" data-i="3">Deposit · PhonePe</button><button type="button" class="tab" data-g="t2" data-i="4">Deposit · self-hosted</button><button type="button" class="tab" data-g="t2" data-i="5">Payout · IMPS</button><button type="button" class="tab" data-g="t2" data-i="6">Payout · UPI</button></div><div class="pane on" data-g="t2" data-i="0"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
+<div class="tabs"><div class="tabbar"><button type="button" class="tab on" data-g="t2" data-i="0">Deposit · payment page</button><button type="button" class="tab" data-g="t2" data-i="1">Deposit · UPI Intent</button><button type="button" class="tab" data-g="t2" data-i="2">Deposit · Paytm</button><button type="button" class="tab" data-g="t2" data-i="3">Deposit · PhonePe</button><button type="button" class="tab" data-g="t2" data-i="4">Payout · IMPS</button><button type="button" class="tab" data-g="t2" data-i="5">Payout · UPI</button></div><div class="pane on" data-g="t2" data-i="0"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
   <span class="k">"amount_due"</span>: <span class="s">"2500.00"</span>,
   <span class="k">"amount_unit"</span>: <span class="s">"INR"</span>,
   <span class="k">"movement"</span>: <span class="s">"inbound"</span>,
@@ -204,19 +204,6 @@ Content-Type: application/json</code></pre></div>
   <span class="k">"events_url"</span>: <span class="s">"https://your-site.com/webhook"</span>,
   <span class="k">"exit_url"</span>: <span class="s">"https://your-site.com/success"</span>
 }</code></pre></div></div><div class="pane" data-g="t2" data-i="4"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
-  <span class="k">"amount_due"</span>: <span class="s">"2500.00"</span>,
-  <span class="k">"amount_unit"</span>: <span class="s">"INR"</span>,
-  <span class="k">"movement"</span>: <span class="s">"inbound"</span>,
-  <span class="k">"instrument"</span>: <span class="s">"vpa"</span>,
-  <span class="k">"ticket_ref"</span>: <span class="s">"order_12345"</span>,
-  <span class="k">"end_user_id"</span>: <span class="s">"user_001"</span>,
-  <span class="k">"events_url"</span>: <span class="s">"https://your-site.com/webhook"</span>,
-  <span class="k">"self_hosted"</span>: <span class="b">true</span>,
-  <span class="k">"source"</span>: {
-    <span class="k">"owner_name"</span>: <span class="s">"Arjun Mehta"</span>,
-    <span class="k">"upi_address"</span>: <span class="s">"arjun@okhdfcbank"</span>
-  }
-}</code></pre></div></div><div class="pane" data-g="t2" data-i="5"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
   <span class="k">"amount_due"</span>: <span class="s">"2000.00"</span>,
   <span class="k">"amount_unit"</span>: <span class="s">"INR"</span>,
   <span class="k">"movement"</span>: <span class="s">"outbound"</span>,
@@ -229,7 +216,7 @@ Content-Type: application/json</code></pre></div>
     <span class="k">"bank_account_no"</span>: <span class="s">"50100123456789"</span>,
     <span class="k">"bank_ifsc"</span>: <span class="s">"HDFC0002060"</span>
   }
-}</code></pre></div></div><div class="pane" data-g="t2" data-i="6"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
+}</code></pre></div></div><div class="pane" data-g="t2" data-i="5"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
   <span class="k">"amount_due"</span>: <span class="s">"2000.00"</span>,
   <span class="k">"amount_unit"</span>: <span class="s">"INR"</span>,
   <span class="k">"movement"</span>: <span class="s">"outbound"</span>,
@@ -244,22 +231,17 @@ Content-Type: application/json</code></pre></div>
 }</code></pre></div></div></div>
 <h3>Response</h3>
 <p>The response is a transfer object. The same object is returned by <a href="#track">track</a> and sent in <a href="#webhooks">webhooks</a>.</p>
-<div class="tabs"><div class="tabbar"><button type="button" class="tab on" data-g="t3" data-i="0">Deposit · self-hosted</button><button type="button" class="tab" data-g="t3" data-i="1">Payout · IMPS</button><button type="button" class="tab" data-g="t3" data-i="2">Error</button></div><div class="pane on" data-g="t3" data-i="0"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
-  <span class="k">"transfer_id"</span>: <span class="s">"01a2570b-d928-7dd3-8318-0386821436d5"</span>,
+<div class="tabs"><div class="tabbar"><button type="button" class="tab on" data-g="t3" data-i="0">Deposit · payment page</button><button type="button" class="tab" data-g="t3" data-i="1">Payout · IMPS</button><button type="button" class="tab" data-g="t3" data-i="2">Error</button></div><div class="pane on" data-g="t3" data-i="0"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
+  <span class="k">"transfer_id"</span>: <span class="s">"01a2642c-3adb-7f86-a400-1fa24ca98327"</span>,
   <span class="k">"ticket_ref"</span>: <span class="s">"order_12345"</span>,
   <span class="k">"movement"</span>: <span class="s">"inbound"</span>,
   <span class="k">"phase"</span>: <span class="s">"in_transit"</span>,
   <span class="k">"amount_due"</span>: <span class="s">"2500.00"</span>,
   <span class="k">"amount_executed"</span>: <span class="b">null</span>,
   <span class="k">"amount_unit"</span>: <span class="s">"INR"</span>,
-  <span class="k">"instrument"</span>: <span class="s">"vpa"</span>,
-  <span class="k">"payment_page"</span>: <span class="b">null</span>,
-  <span class="k">"pay_to"</span>: {
-    <span class="k">"upi_address"</span>: <span class="s">"merchant@indusind"</span>,
-    <span class="k">"bank_account_no"</span>: <span class="b">null</span>,
-    <span class="k">"bank_ifsc"</span>: <span class="b">null</span>,
-    <span class="k">"owner_name"</span>: <span class="b">null</span>
-  },
+  <span class="k">"instrument"</span>: <span class="b">null</span>,
+  <span class="k">"payment_page"</span>: <span class="s">"https://payment-page.example/cmxipoh3m00001bjj0vm49g6"</span>,
+  <span class="k">"pay_to"</span>: <span class="b">null</span>,
   <span class="k">"destination"</span>: <span class="b">null</span>,
   <span class="k">"bank_utr"</span>: <span class="b">null</span>,
   <span class="k">"registered_at"</span>: <span class="s">"2026-12-09T10:30:00.000Z"</span>,
@@ -300,18 +282,16 @@ Content-Type: application/json</code></pre></div>
     ]
   }
 }</code></pre></div></div></div>
-<details><summary>Response fields</summary><div class="tbl fields"><table><thead><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code class="f">transfer_id</code></td><td><span class="ty">uuid</span></td><td></td><td>Transfer ID assigned by ZenRail.</td></tr><tr><td><code class="f">ticket_ref</code></td><td><span class="ty">string</span></td><td></td><td>Your order ID.</td></tr><tr><td><code class="f">movement</code></td><td><span class="ty">string</span></td><td></td><td><code>inbound</code> or <code>outbound</code>.</td></tr><tr><td><code class="f">phase</code></td><td><span class="ty">string</span></td><td></td><td>Status, see <a href="#phases">Transfer phases</a>.</td></tr><tr><td><code class="f">amount_due</code></td><td><span class="ty">string</span></td><td></td><td>Requested amount.</td></tr><tr><td><code class="f">amount_executed</code></td><td><span class="ty">string | null</span></td><td></td><td>Executed amount. <code>null</code> until execution; holds the new amount after <code>amended</code>.</td></tr><tr><td><code class="f">amount_unit</code></td><td><span class="ty">string</span></td><td></td><td>Currency.</td></tr><tr><td><code class="f">instrument</code></td><td><span class="ty">string | null</span></td><td></td><td>Returned with the code it was ordered with. <code>null</code> until the payer chooses a method on the payment page.</td></tr><tr><td><code class="f">payment_page</code></td><td><span class="ty">string | null</span></td><td></td><td>Payment page URL to redirect the payer to. <code>null</code> for <code>self_hosted</code> and payouts.</td></tr><tr><td><code class="f">pay_to</code></td><td><span class="ty">object | null</span></td><td></td><td>Payment details to show the payer (<code>self_hosted</code>): <code>upi_address</code>, <code>bank_account_no</code>, <code>bank_ifsc</code>, <code>owner_name</code>. <code>null</code> for payouts.</td></tr><tr><td><code class="f">destination</code></td><td><span class="ty">object | null</span></td><td></td><td>Payouts: recipient details, account number masked. <code>null</code> for deposits.</td></tr><tr><td><code class="f">bank_utr</code></td><td><span class="ty">string | null</span></td><td></td><td>Bank reference (UTR).</td></tr><tr><td><code class="f">registered_at</code></td><td><span class="ty">datetime</span></td><td></td><td>When the transfer was accepted.</td></tr><tr><td><code class="f">pay_before</code></td><td><span class="ty">datetime | null</span></td><td></td><td>Payment deadline, if set.</td></tr><tr><td><code class="f">executed_at</code></td><td><span class="ty">datetime | null</span></td><td></td><td>When the transfer was executed.</td></tr><tr><td><code class="f">drop_reason</code></td><td><span class="ty">string | null</span></td><td></td><td>Reason for <code>dropped</code>.</td></tr></tbody></table></div></details>
+<details><summary>Response fields</summary><div class="tbl fields"><table><thead><tr><th>Field</th><th>Type</th><th></th><th>Description</th></tr></thead><tbody><tr><td><code class="f">transfer_id</code></td><td><span class="ty">uuid</span></td><td></td><td>Transfer ID assigned by ZenRail.</td></tr><tr><td><code class="f">ticket_ref</code></td><td><span class="ty">string</span></td><td></td><td>Your order ID.</td></tr><tr><td><code class="f">movement</code></td><td><span class="ty">string</span></td><td></td><td><code>inbound</code> or <code>outbound</code>.</td></tr><tr><td><code class="f">phase</code></td><td><span class="ty">string</span></td><td></td><td>Status, see <a href="#phases">Transfer phases</a>.</td></tr><tr><td><code class="f">amount_due</code></td><td><span class="ty">string</span></td><td></td><td>Requested amount.</td></tr><tr><td><code class="f">amount_executed</code></td><td><span class="ty">string | null</span></td><td></td><td>Executed amount. <code>null</code> until execution; holds the new amount after <code>amended</code>.</td></tr><tr><td><code class="f">amount_unit</code></td><td><span class="ty">string</span></td><td></td><td>Currency.</td></tr><tr><td><code class="f">instrument</code></td><td><span class="ty">string | null</span></td><td></td><td>Returned with the code it was ordered with. <code>null</code> until the payer chooses a method on the payment page.</td></tr><tr><td><code class="f">payment_page</code></td><td><span class="ty">string | null</span></td><td></td><td>Payment page URL to redirect the payer to. <code>null</code> for payouts.</td></tr><tr><td><code class="f">destination</code></td><td><span class="ty">object | null</span></td><td></td><td>Payouts: recipient details, account number masked. <code>null</code> for deposits.</td></tr><tr><td><code class="f">bank_utr</code></td><td><span class="ty">string | null</span></td><td></td><td>Bank reference (UTR).</td></tr><tr><td><code class="f">registered_at</code></td><td><span class="ty">datetime</span></td><td></td><td>When the transfer was accepted.</td></tr><tr><td><code class="f">pay_before</code></td><td><span class="ty">datetime | null</span></td><td></td><td>Payment deadline, if set.</td></tr><tr><td><code class="f">executed_at</code></td><td><span class="ty">datetime | null</span></td><td></td><td>When the transfer was executed.</td></tr><tr><td><code class="f">drop_reason</code></td><td><span class="ty">string | null</span></td><td></td><td>Reason for <code>dropped</code>.</td></tr></tbody></table></div></details>
 </section>
 
 <section id="pay-in">
 <h2>Pay-In flows</h2>
-<p><code>movement: &quot;inbound&quot;</code>: the payer sends money to you. Choose one of three flows.</p>
-<div class="cards">
+<p><code>movement: &quot;inbound&quot;</code>: the payer sends money to you. The payer always pays on the ZenRail payment page; you choose whether the method is preselected.</p>
+<div class="cards two">
   <div class="card"><div class="num">1</div><h4>Payment page</h4><p>Do not pass <code>instrument</code>. Redirect the payer to <code>payment_page</code>; the method is chosen there. Until then <code>instrument</code> is <code>null</code>.</p></div>
   <div class="card"><div class="num">2</div><h4>Page in a set method</h4><p>Pass <code>instrument</code>: <code>vpa_launch</code> (UPI Intent: GPay, PhonePe, Paytm buttons), <code>vpa_metro</code> (Paytm) or <code>vpa_shuttle</code> (PhonePe).</p></div>
-  <div class="card"><div class="num">3</div><h4>Self-hosted</h4><p><code>self_hosted: true</code> with <code>instrument</code> and <code>source</code>. No ZenRail page: show the details from <code>pay_to</code> yourself.</p></div>
 </div>
-<div class="note warn"><b><code>vpa_launch</code> works only with the payment page</b>, because the page generates the deeplink. With <code>self_hosted: true</code> the request fails with <code>400</code>:<br><code>Body instrument (vpa_launch) needs the payment page and cannot be used with self_hosted</code></div>
 </section>
 
 <section id="pay-out">
@@ -329,21 +309,16 @@ Content-Type: application/json</code></pre></div>
 <div class="tabs"><div class="tabbar"><button type="button" class="tab on" data-g="t4" data-i="0">By transfer_id</button><button type="button" class="tab" data-g="t4" data-i="1">By ticket_ref</button><button type="button" class="tab" data-g="t4" data-i="2">Response</button></div><div class="pane on" data-g="t4" data-i="0"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="">curl "https://api.zenrail.cc/v1/payments/01a2570b-d928-7dd3-8318-0386821436d5/track" \
   -H "Authorization: Bearer $ZENRAIL_API_KEY"</code></pre></div></div><div class="pane" data-g="t4" data-i="1"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="">curl "https://api.zenrail.cc/v1/payments/order_12345/track" \
   -H "Authorization: Bearer $ZENRAIL_API_KEY"</code></pre></div></div><div class="pane" data-g="t4" data-i="2"><div class="code"><button class="copy" type="button">Copy</button><pre><code class="json">{
-  <span class="k">"transfer_id"</span>: <span class="s">"01a2570b-d928-7dd3-8318-0386821436d5"</span>,
+  <span class="k">"transfer_id"</span>: <span class="s">"01a2642c-3adb-7f86-a400-1fa24ca98327"</span>,
   <span class="k">"ticket_ref"</span>: <span class="s">"order_12345"</span>,
   <span class="k">"movement"</span>: <span class="s">"inbound"</span>,
   <span class="k">"phase"</span>: <span class="s">"in_transit"</span>,
   <span class="k">"amount_due"</span>: <span class="s">"2500.00"</span>,
   <span class="k">"amount_executed"</span>: <span class="b">null</span>,
   <span class="k">"amount_unit"</span>: <span class="s">"INR"</span>,
-  <span class="k">"instrument"</span>: <span class="s">"vpa"</span>,
-  <span class="k">"payment_page"</span>: <span class="b">null</span>,
-  <span class="k">"pay_to"</span>: {
-    <span class="k">"upi_address"</span>: <span class="s">"merchant@indusind"</span>,
-    <span class="k">"bank_account_no"</span>: <span class="b">null</span>,
-    <span class="k">"bank_ifsc"</span>: <span class="b">null</span>,
-    <span class="k">"owner_name"</span>: <span class="b">null</span>
-  },
+  <span class="k">"instrument"</span>: <span class="b">null</span>,
+  <span class="k">"payment_page"</span>: <span class="s">"https://payment-page.example/cmxipoh3m00001bjj0vm49g6"</span>,
+  <span class="k">"pay_to"</span>: <span class="b">null</span>,
   <span class="k">"destination"</span>: <span class="b">null</span>,
   <span class="k">"bank_utr"</span>: <span class="b">null</span>,
   <span class="k">"registered_at"</span>: <span class="s">"2026-12-09T10:30:00.000Z"</span>,
@@ -381,7 +356,7 @@ Content-Type: application/json</code></pre></div>
 <section id="instruments">
 <h2>Instruments</h2>
 <p><code>instrument</code> is optional. In responses and webhooks it is returned with the same code it was ordered with.</p>
-<div class="tbl center34"><table><thead><tr><th>instrument</th><th>Method</th><th>Inbound</th><th>Outbound</th></tr></thead><tbody><tr><td><i>not passed</i></td><td>Inbound: payer chooses on the payment page. Outbound: detected from <code>destination</code>.</td><td>✓</td><td>✓</td></tr><tr><td><code>vpa</code></td><td>UPI address (VPA)</td><td>✓</td><td>✓</td></tr><tr><td><code>vpa_launch</code></td><td>UPI app launched via deeplink. Payment page only, no <code>self_hosted</code>.</td><td>✓</td><td>—</td></tr><tr><td><code>vpa_metro</code></td><td>Paytm</td><td>✓</td><td>—</td></tr><tr><td><code>vpa_shuttle</code></td><td>PhonePe</td><td>✓</td><td>—</td></tr><tr><td><code>bank_account</code></td><td>Bank transfer via IMPS</td><td>—</td><td>✓</td></tr></tbody></table></div>
+<div class="tbl center34"><table><thead><tr><th>instrument</th><th>Method</th><th>Inbound</th><th>Outbound</th></tr></thead><tbody><tr><td><i>not passed</i></td><td>Inbound: payer chooses on the payment page. Outbound: detected from <code>destination</code>.</td><td>✓</td><td>✓</td></tr><tr><td><code>vpa</code></td><td>UPI address (VPA)</td><td>✓</td><td>✓</td></tr><tr><td><code>vpa_launch</code></td><td>UPI app launched via deeplink (GPay, PhonePe, Paytm).</td><td>✓</td><td>—</td></tr><tr><td><code>vpa_metro</code></td><td>Paytm</td><td>✓</td><td>—</td></tr><tr><td><code>vpa_shuttle</code></td><td>PhonePe</td><td>✓</td><td>—</td></tr><tr><td><code>bank_account</code></td><td>Bank transfer via IMPS</td><td>—</td><td>✓</td></tr></tbody></table></div>
 </section>
 
 <section id="phases">
@@ -472,7 +447,7 @@ def is_valid(raw_body: bytes, signature_b64: str) -&gt; bool:
 
 <section id="checklist">
 <h2>Go-live checklist</h2>
-<ul class="check"><li>API key is used only on your backend</li><li><code>ticket_ref</code> is unique for every transfer and stored with <code>transfer_id</code></li><li>Deposits: redirect to <code>payment_page</code>, or show <code>pay_to</code> for <code>self_hosted</code></li><li><code>vpa_launch</code> is never combined with <code>self_hosted: true</code></li><li>Payouts: <code>owner_name</code> is always sent and <code>destination</code> matches <code>instrument</code></li><li>Webhooks: <code>zr-signature</code> verified on the raw body, idempotent processing, 2xx reply, never <code>405</code></li><li>All phases handled, including <code>reverted</code>, <code>clawed_back</code> and repeated <code>amended</code></li><li>Error envelope parsed: <code>family</code>, <code>explain</code>, <code>paths</code></li><li>Tested end-to-end on <code>https://api-test.zenrail.cc/v1</code></li></ul>
+<ul class="check"><li>API key is used only on your backend</li><li><code>ticket_ref</code> is unique for every transfer and stored with <code>transfer_id</code></li><li>Deposits: the payer is redirected to <code>payment_page</code></li><li>Payouts: <code>owner_name</code> is always sent and <code>destination</code> matches <code>instrument</code></li><li>Webhooks: <code>zr-signature</code> verified on the raw body, idempotent processing, 2xx reply, never <code>405</code></li><li>All phases handled, including <code>reverted</code>, <code>clawed_back</code> and repeated <code>amended</code></li><li>Error envelope parsed: <code>family</code>, <code>explain</code>, <code>paths</code></li><li>Tested end-to-end on <code>https://api-test.zenrail.cc/v1</code></li></ul>
 </section>
 
 <section id="postman">

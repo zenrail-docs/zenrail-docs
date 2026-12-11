@@ -81,7 +81,50 @@
             },
             "description": "Payer chooses the method on `payment_page`."
           },
-          "response": []
+          "response": [
+            {
+              "name": "Example response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount_due\": \"2500.00\",\n  \"amount_unit\": \"INR\",\n  \"movement\": \"inbound\",\n  \"ticket_ref\": \"order_12345\",\n  \"end_user_id\": \"user_001\",\n  \"end_user_name\": \"Arjun Mehta\",\n  \"events_url\": \"https://your-site.com/webhook\",\n  \"exit_url\": \"https://your-site.com/success\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/payments/dispatch",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "payments",
+                    "dispatch"
+                  ]
+                },
+                "description": "Payer chooses the method on `payment_page`."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"transfer_id\": \"01a2642c-3adb-7f86-a400-1fa24ca98327\",\n  \"ticket_ref\": \"order_12345\",\n  \"movement\": \"inbound\",\n  \"phase\": \"in_transit\",\n  \"amount_due\": \"2500.00\",\n  \"amount_executed\": null,\n  \"amount_unit\": \"INR\",\n  \"instrument\": null,\n  \"payment_page\": \"https://payment-page.example/cmxipoh3m00001bjj0vm49g6\",\n  \"pay_to\": null,\n  \"destination\": null,\n  \"bank_utr\": null,\n  \"registered_at\": \"2026-12-09T10:30:00.000Z\",\n  \"pay_before\": null,\n  \"executed_at\": null,\n  \"drop_reason\": null\n}"
+            }
+          ]
         },
         {
           "name": "Create transfer · UPI Intent (vpa_launch)",
@@ -126,7 +169,7 @@
                 "dispatch"
               ]
             },
-            "description": "Payment page only, not with `self_hosted`."
+            "description": "Payment page opens with UPI app buttons."
           },
           "response": []
         },
@@ -223,96 +266,6 @@
             "description": ""
           },
           "response": []
-        },
-        {
-          "name": "Create transfer · self-hosted",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
-                  "  const t = pm.response.json();",
-                  "  if (t.transfer_id) pm.collectionVariables.set('transferId', t.transfer_id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"amount_due\": \"2500.00\",\n  \"amount_unit\": \"INR\",\n  \"movement\": \"inbound\",\n  \"instrument\": \"vpa\",\n  \"ticket_ref\": \"order_12345_{{$timestamp}}\",\n  \"end_user_id\": \"user_001\",\n  \"events_url\": \"https://your-site.com/webhook\",\n  \"self_hosted\": true,\n  \"source\": {\n    \"owner_name\": \"Arjun Mehta\",\n    \"upi_address\": \"arjun@okhdfcbank\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/payments/dispatch",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "payments",
-                "dispatch"
-              ]
-            },
-            "description": "Payment details come back in `pay_to`."
-          },
-          "response": [
-            {
-              "name": "Example response",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"amount_due\": \"2500.00\",\n  \"amount_unit\": \"INR\",\n  \"movement\": \"inbound\",\n  \"instrument\": \"vpa\",\n  \"ticket_ref\": \"order_12345\",\n  \"end_user_id\": \"user_001\",\n  \"events_url\": \"https://your-site.com/webhook\",\n  \"self_hosted\": true,\n  \"source\": {\n    \"owner_name\": \"Arjun Mehta\",\n    \"upi_address\": \"arjun@okhdfcbank\"\n  }\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/payments/dispatch",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "payments",
-                    "dispatch"
-                  ]
-                },
-                "description": "Payment details come back in `pay_to`."
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"transfer_id\": \"01a2570b-d928-7dd3-8318-0386821436d5\",\n  \"ticket_ref\": \"order_12345\",\n  \"movement\": \"inbound\",\n  \"phase\": \"in_transit\",\n  \"amount_due\": \"2500.00\",\n  \"amount_executed\": null,\n  \"amount_unit\": \"INR\",\n  \"instrument\": \"vpa\",\n  \"payment_page\": null,\n  \"pay_to\": {\n    \"upi_address\": \"merchant@indusind\",\n    \"bank_account_no\": null,\n    \"bank_ifsc\": null,\n    \"owner_name\": null\n  },\n  \"destination\": null,\n  \"bank_utr\": null,\n  \"registered_at\": \"2026-12-09T10:30:00.000Z\",\n  \"pay_before\": null,\n  \"executed_at\": null,\n  \"drop_reason\": null\n}"
-            }
-          ]
         }
       ]
     },
